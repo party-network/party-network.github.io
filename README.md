@@ -1,1 +1,1 @@
-# partty-network.github.io
+# party-network.github.io
