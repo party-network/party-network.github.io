@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoink the Shark 7</title>
+<style>
+* { box-sizing:border-box; }
+body {
+ margin:0;
+ text-align:center;
+ color:white;
+ font-family:"Comic Sans MS",Arial,sans-serif;
+ background:linear-gradient(#61d5ff,#0064a8,#000d43);
+ overflow-x:hidden;
+}
+header,section {padding:30px 15px}
+h1 {font-size:3em;text-shadow:3px 3px #003366}
+.shark {font-size:100px;transition:.3s}
+.legs {font-size:40px}
+.card {
+ background:#ffffff25;
+ padding:15px;
+ margin:10px auto;
+ border-radius:15px;
+ max-width:320px;
+}
+button {
+ background:#ffca28;
+ border:0;
+ border-radius:12px;
+ padding:14px 22px;
+ margin:8px;
+ font:bold 17px "Comic Sans MS";
+ cursor:pointer;
+ box-shadow:0 4px #a87900;
+}
+button:hover {transform:scale(1.07)}
+.chaos {background:#ff1744;color:white;box-shadow:0 4px #900}
+#hud {
+ position:fixed;
+ top:10px;right:10px;
+ z-index:1000;
+ background:#001b35e8;
+ padding:12px;
+ border:2px solid gold;
+ border-radius:12px;
+ text-align:left;
+}
+#bossbar {
+ width:90%;max-width:500px;
+ height:22px;background:#333;
+ margin:10px auto;
+ border-radius:20px;overflow:hidden;
+}
+#bosshealth {
+ height:100%;width:100%;
+ background:#ff1744;transition:.2s;
+}
+.enemy,.bullet,.power {
+ position:absolute;z-index:10;
+ user-select:none;
+}
+.enemy {font-size:44px;cursor:crosshair}
+.bullet {font-size:27px;pointer-events:none}
+.power {font-size:36px;cursor:pointer}
+#arena {
+ position:relative;
+ min-height:500px;
+ overflow:hidden;
+ background:linear-gradient(#0099cc,#001c58);
+ border:4px solid #65dfff;
+ border-radius:20px;
+ margin:20px auto;
+ max-width:900px;
+}
+#message {
+ min-height:35px;
+ font-size:20px;
+ font-weight:bold;
+}
+footer {padding:40px;background:#00102c}
+</style>
+</head>
+<body>
+
+<div id="hud">
+ <div id="health">❤️ Health: 1000</div>
+ <div id="score">💥 Score: 0</div>
+ <div id="weapon">💥 Standard Blast</div>
+ <div id="level">🌊 Level: 1</div>
+</div>
+
+<header>
+ <h1>YOINK THE SHARK 7</h1>
+ <h2>THE MULTIVERSE BRAINROT WAR</h2>
+ <div id="avatar">
+  <div class="shark">🦈</div>
+  <div class="legs">🦵 🦵 🦵</div>
+ </div>
+ <p>THREE LEGS. INFINITE CHAOS. ZERO MERCY.</p>
+</header>
+
+<section>
+ <h2>📖 THE STORY</h2>
+ <div class="card">
+ The Italian Brainrot Multiverse has shattered!
+ Three legendary bosses have invaded the ocean.
+ Only Yoink can save reality.
+ </div>
+</section>
+
+<section>
+ <h2>🛠️ YOINK'S UPGRADES</h2>
+ <div class="card">🦈 Mega Shark Transformation</div>
+ <div class="card">⚡ Lightning Cannon</div>
+ <div class="card">🍕 Triple Pizza Blaster</div>
+ <div class="card">💪 1000+ Health</div>
+</section>
+
+<section>
+ <h2>🎮 CONTROL CENTER</h2>
+ <button onclick="heal()">🍕 EAT PIZZA (+200)</button>
+ <button onclick="mega()">🦈 MEGA MODE</button>
+ <button onclick="triple()">🍕 TRIPLE SHOT</button>
+ <button onclick="spawnWave(5)">👾 SPAWN ENEMIES</button>
+ <p>Move your mouse to aim. Press SPACE to shoot!</p>
+ <div id="message">READY FOR BATTLE?</div>
+</section>
+
+<section>
+ <h2>🌊 MULTIVERSE BATTLE ARENA</h2>
+ <div id="arena">
+  <div style="font-size:70px;padding-top:180px" id="arenaShark">🦈</div>
+ </div>
+</section>
+
+<section>
+ <h2>👹 BOSS BATTLES</h2>
+ <div id="bossName">No boss currently active</div>
+ <div id="bossbar"><div id="bosshealth"></div></div>
+ <button onclick="bossBattle(1)">🍝 BOSS 1: SPAGHETTI TITAN</button>
+ <button onclick="bossBattle(2)">🧀 BOSS 2: CHEESE DESTROYER</button>
+ <button onclick="bossBattle(3)">💀 FINAL BOSS: BRAINROT KING</button>
+</section>
+
+<section>
+ <h2>🔴 THE FORBIDDEN BUTTON 2.0</h2>
+ <p>WARNING: THIS MAY BREAK THE MULTIVERSE.</p>
+ <button class="chaos" onclick="forbidden()">DO NOT PRESS THIS BUTTON</button>
+</section>
+
+<footer>
+ <h2>🏆 YOINK THE SHARK 7</h2>
+ <p>© 2026 - THE MULTIVERSE EDITION</p>
+</footer>
+
+<script>
+let health=1000, score=0, level=1;
+let mouseX=innerWidth/2;
+let tripleActive=false, megaActive=false;
+let bossHP=0, bossMax=0, bossActive=false;
+let gameOver=false;
+let enemies=[];
+let bossTimer=null;
+
+const arena=document.getElementById("arena");
+const types=["🍝🧠","🍕👾","🤌🤖","🧀👹","🍌🐵"];
+
+function update(){
+ document.getElementById("health").textContent="❤️ Health: "+health;
+ document.getElementById("score").textContent="💥 Score: "+score;
+ document.getElementById("level").textContent="🌊 Level: "+level;
+}
+function say(t){
+ document.getElementById("message").textContent=t;
+}
+document.addEventListener("mousemove",e=>mouseX=e.clientX);
+
+function heal(){
+ health=Math.min(2000,health+200);
+ say("🍕 PIZZA POWER!");
+ update();
+}
+
+function mega(){
+ megaActive=true;
+ document.querySelector(".shark").style.transform="scale(1.8)";
+ say("🦈 MEGA YOINK ACTIVATED!");
+ setTimeout(()=>{
+  megaActive=false;
+  document.querySelector(".shark").style.transform="scale(1)";
+ },15000);
+}
+
+function triple(){
+ tripleActive=true;
+ document.getElementById("weapon").textContent="🍕 TRIPLE BLASTER";
+ say("TRIPLE SHOT ACTIVATED!");
+ setTimeout(()=>{
+  tripleActive=false;
+  document.getElementById("weapon").textContent="💥 Standard Blast";
+ },12000);
+}
+
+function spawnWave(n){
+ for(let i=0;i<n;i++) setTimeout(spawnEnemy,i*250);
+}
+
+function spawnEnemy(){
+ if(gameOver)return;
+ const e=document.createElement("div");
+ e.className="enemy";
+ e.textContent=types[Math.floor(Math.random()*types.length)];
+ e.style.left=Math.random()*(arena.clientWidth-65)+"px";
+ e.style.top="0px";
+ arena.appendChild(e);
+
+ let y=0;
+ let speed=1.3+Math.random()*2;
+
+ function fall(){
+  if(!e.isConnected)return;
+  y+=speed;
+  e.style.top=y+"px";
+  if(y>arena.clientHeight-50){
+   e.remove();
+   damage(30);
+   return;
+  }
+  requestAnimationFrame(fall);
+ }
+ fall();
+
+ e.onclick=()=>destroy(e);
+ enemies.push(e);
+}
+
+function destroy(e){
+ if(!e.isConnected)return;
+ e.remove();
+ score+=10;
+ update();
+ if(Math.random()<.2) powerup();
+}
+
+function powerup(){
+ const p=document.createElement("div");
+ p.className="power";
+ p.textContent=Math.random()<.5?"🍕":"⚡";
+ p.style.left=Math.random()*(arena.clientWidth-50)+"px";
+ p.style.top="200px";
+ arena.appendChild(p);
+ p.onclick=()=>{
+  if(p.textContent==="🍕")heal();
+  else triple();
+  p.remove();
+ };
+ setTimeout(()=>p.remove(),6000);
+}
+
+function damage(n){
+ health=Math.max(0,health-n);
+ update();
+ if(health===0){
+  gameOver=true;
+  say("💀 YOINK HAS FALLEN! RESTARTING...");
+  setTimeout(()=>{
+   health=1000;
+   gameOver=false;
+   update();
+   say("YOINK RETURNS!");
+  },2500);
+ }
+}
+
+function shoot(){
+ if(gameOver)return;
+ const offsets=tripleActive?[-25,0,25]:[0];
+ offsets.forEach((offset)=>{
+  const b=document.createElement("div");
+  b.className="bullet";
+  b.textContent=tripleActive?"🍕":megaActive?"🔥":"💥";
+  let x=mouseX-arena.getBoundingClientRect().left+offset;
+  let y=arena.clientHeight-70;
+  b.style.left=x+"px";
+  b.style.top=y+"px";
+  arena.appendChild(b);
+
+  function move(){
+   if(!b.isConnected)return;
+   y-=9;
+   b.style.top=y+"px";
+
+   const enemiesNow=arena.querySelectorAll(".enemy");
+   for(const e of enemiesNow){
+    const a=b.getBoundingClientRect();
+    const c=e.getBoundingClientRect();
+    if(!(a.right<c.left||a.left>c.right||a.bottom<c.top||a.top>c.bottom)){
+     destroy(e);
+     b.remove();
+     return;
+    }
+   }
+
+   if(bossActive && bossHP>0){
+    bossHP-=megaActive?4:1;
+    updateBoss();
+    if(bossHP<=0)winBoss();
+   }
+
+   if(y<0){b.remove();return;}
+   requestAnimationFrame(move);
+  }
+  move();
+ });
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.code==="Space"){
+  e.preventDefault();
+  shoot();
+ }
+});
+
+function bossBattle(n){
+ if(bossActive)return;
+ const names=["","🍝 SPAGHETTI TITAN","🧀 CHEESE DESTROYER","💀 THE BRAINROT KING"];
+ bossMax=n*250;
+ bossHP=bossMax;
+ bossActive=true;
+ document.getElementById("bossName").textContent=names[n];
+ updateBoss();
+ say("⚠️ BOSS BATTLE STARTED!");
+ spawnWave(n*3);
+
+ bossTimer=setInterval(()=>{
+  if(!bossActive)return;
+  damage(15);
+ },5000);
+}
+
+function updateBoss(){
+ document.getElementById("bosshealth").style.width=
+ Math.max(0,bossHP/bossMax*100)+"%";
+}
+
+function winBoss(){
+ bossActive=false;
+ clearInterval(bossTimer);
+ score+=500;
+ level++;
+ update();
+ say("🏆 BOSS DEFEATED! +500 POINTS!");
+ document.getElementById("bossName").textContent="🏆 VICTORY!";
+ document.getElementById("bosshealth").style.width="0%";
+}
+
+function forbidden(){
+ say("🔴 THE MULTIVERSE IS COLLAPSING!");
+ spawnWave(30);
+ triple();
+ mega();
+ health=Math.min(2000,health+500);
+ update();
+ for(let i=0;i<5;i++){
+  setTimeout(()=>{
+   const b=document.createElement("div");
+   b.textContent="🔴 MYSTERY BUTTON";
+   b.style.fontSize="20px";
+   b.style.position="fixed";
+   b.style.left=Math.random()*80+"%";
+   b.style.top=Math.random()*80+"%";
+   b.style.zIndex=2000;
+   b.style.cursor="pointer";
+   b.onclick=()=>{
+    spawnWave(10);
+    b.remove();
+   };
+   document.body.appendChild(b);
+   setTimeout(()=>b.remove(),8000);
+  },i*300);
+ }
+}
+</script>
+</body>
+</html>
