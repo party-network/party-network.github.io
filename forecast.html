@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+body {
+  margin:0;
+  padding:25px;
+  font-family:Arial;
+  color:white;
+  background:linear-gradient(140deg,#102c58,#168bd1);
+}
+.container {max-width:800px;margin:auto}
+h1 {font-size:38px}
+.card {
+  background:#ffffff20;
+  padding:25px;
+  border-radius:20px;
+  margin:20px 0;
+}
+input,button {
+  padding:15px;
+  border:0;
+  border-radius:10px;
+  font-size:16px;
+}
+input {width:65%}
+button {background:#55ceff;cursor:pointer}
+.temp {font-size:75px;font-weight:bold}
+.details,.forecast {
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+}
+.details {grid-template-columns:repeat(3,1fr)}
+.day,.detail {
+  background:#ffffff20;
+  padding:15px;
+  border-radius:12px;
+  text-align:center;
+}
+@media(max-width:550px) {
+  .forecast {grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🌤️ The Forcast</h1>
+<p>Your free daily weather forecast</p>
+
+<input id="city" value="Calgary" placeholder="Enter city">
+<button onclick="loadWeather()">Search</button>
+
+<p id="status"></p>
+<div id="weather" class="card">Welcome to The Forcast!</div>
+
+<h2>📅 5-Day Forecast</h2>
+<div id="forecast" class="forecast"></div>
+</div>
+
+<script>
+function weatherIcon(code) {
+  if(code===0) return '☀️';
+  if(code<=3) return '🌤️';
+  if(code<=48) return '🌫️';
+  if(code<=67) return '🌧️';
+  if(code<=77) return '❄️';
+  if(code<=82) return '🌦️';
+  if(code<=86) return '🌨️';
+  return '⛈️';
+}
+
+function loadWeather() {
+  const city=document.getElementById('city').value.trim();
+  if(!city) return;
+
+  document.getElementById('status').textContent='Loading...';
+
+  google.script.run
+    .withSuccessHandler(showWeather)
+    .withFailureHandler(e=>{
+      document.getElementById('status').textContent=e.message;
+    })
+    .getWeather(city);
+}
+
+function showWeather(data) {
+  const c=data.current;
+  const d=data.daily;
+
+  document.getElementById('status').textContent='';
+
+  document.getElementById('weather').innerHTML=`
+    <h2>${data.city}, ${data.country}</h2>
+    <div style="font-size:55px">${weatherIcon(c.weather_code)}</div>
+    <div class="temp">${Math.round(c.temperature_2m)}°C</div>
+    <p>Feels like ${Math.round(c.apparent_temperature)}°C</p>
+    <div class="details">
+      <div class="detail">💧<br>Humidity<br>${c.relative_humidity_2m}%</div>
+      <div class="detail">💨<br>Wind<br>${c.wind_speed_10m} km/h</div>
+      <div class="detail">🌧️<br>Rain<br>${c.precipitation} mm</div>
+    </div>
+  `;
+
+  document.getElementById('forecast').innerHTML=
+    d.time.map((date,i)=>`
+      <div class="day">
+        <b>${new Date(date+'T12:00:00').toLocaleDateString('en',{weekday:'short'})}</b>
+        <div style="font-size:30px">${weatherIcon(d.weather_code[i])}</div>
+        <b>${Math.round(d.temperature_2m_max[i])}°</b>
+        <p>${Math.round(d.temperature_2m_min[i])}°</p>
+        <small>Rain ${d.precipitation_probability_max[i] ?? 0}%</small>
+      </div>
+    `).join('');
+}
+
+document.getElementById('city').addEventListener('keydown',e=>{
+  if(e.key==='Enter') loadWeather();
+});
+
+loadWeather();
+</script>
+</body>
+</html>
