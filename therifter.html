@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riftverse — The Rift</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Helvetica Neue', Helvetica, Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+    }
+
+    body {
+      background-color: #f2f2f2;
+      color: #323232;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    /* Authentic 2012–2017 riftverse Top Header */
+    .mv-topbar {
+      background-color: #ffffff;
+      border-bottom: 1px solid #d6d6d6;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .mv-topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      height: 50px;
+      padding: 0 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mv-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 23px;
+      font-weight: 900;
+      color: #5ac800;
+      letter-spacing: -0.8px;
+    }
+
+    .mv-brand small {
+      font-size: 11px;
+      color: #888888;
+      font-weight: bold;
+      letter-spacing: 0;
+    }
+
+    .mv-nav-tabs {
+      display: flex;
+      height: 100%;
+    }
+
+    .mv-nav-tab {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 14px;
+      height: 100%;
+      font-size: 12px;
+      font-weight: bold;
+      color: #666666;
+      border-left: 1px solid #eeeeee;
+      cursor: pointer;
+    }
+
+    .mv-nav-tab:last-child {
+      border-right: 1px solid #eeeeee;
+    }
+
+    .mv-nav-tab.active {
+      color: #5ac800;
+      border-bottom: 3px solid #5ac800;
+    }
+    /* 2-Column riftverse Layout */
+    .mv-wrapper {
+      max-width: 960px;
+      margin: 18px auto;
+      padding: 0 15px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .mv-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mv-card {
+      background-color: #ffffff;
+      border: 1px solid #dcdcdc;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .comm-banner {
+      height: 96px;
+      background: linear-gradient(135deg, #5ac800 0%, #38bdf8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 19px;
+      text-align: center;
+      padding: 10px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .comm-platform {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      background-color: rgba(0, 0, 0, 0.6);
+      color: #ffffff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .comm-info-body {
+      padding: 12px 14px;
+    }
+
+    .comm-icon-box {
+      width: 50px;
+      height: 50px;
+      background-color: #ffffff;
+      border: 1px solid #cccccc;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-top: -36px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+      position: relative;
+      z-index: 2;
+    }
+
+    .comm-name-heading {
+      font-size: 15px;
+      font-weight: bold;
+      color: #222222;
+      margin-bottom: 8px;
+    }
+
+    .mv-input {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      background-color: #ffffff;
+      outline: none;
+    }
+
+    .mv-input:focus {
+      border-color: #5ac800;
+      box-shadow: 0 0 0 2px rgba(90, 200, 0, 0.15);
+    }
+
+    .mv-select {
+      width: 100%;
+      padding: 7px 8px;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      background-color: #f9f9f9;
+      color: #333333;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+
+    .sidebar-header {
+      background-color: #f7f7f7;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #555555;
+    }
+
+    .sidebar-pad {
+      padding: 12px;
+    }
+
+    .mv-green-btn {
+      background: linear-gradient(180deg, #6be000 0%, #52b800 100%);
+      color: #ffffff;
+      border: 1px solid #439600;
+      border-radius: 4px;
+      padding: 7px 14px;
+      font-weight: bold;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .mv-green-btn:hover {
+      background: #5ac800;
+    }
+    /* Feed Filter Tabs */
+    .feed-filter-bar {
+      display: flex;
+      background-color: #f8f8f8;
+      border-bottom: 1px solid #dcdcdc;
+    }
+
+    .filter-tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      font-weight: bold;
+      font-size: 12px;
+      color: #666666;
+      border-right: 1px solid #e6e6e6;
+      cursor: pointer;
+    }
+
+    .filter-tab:last-child {
+      border-right: none;
+    }
+
+    .filter-tab.active {
+      background-color: #5ac800;
+      color: #ffffff;
+    }
+
+    /* Post Composer */
+    .composer {
+      padding: 14px;
+      background-color: #fafafa;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .feeling-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .feeling-btn {
+      background-color: #ffffff;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 14px;
+    }
+
+    .feeling-btn.active {
+      border: 2px solid #5ac800;
+      background-color: #f1ffe5;
+    }
+
+    .mode-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .mode-toggle {
+      background-color: #eeeeee;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #444444;
+    }
+
+    .mode-toggle.active {
+      background-color: #323232;
+      color: #ffffff;
+      border-color: #323232;
+    }
+
+    .mv-textarea {
+      width: 100%;
+      height: 70px;
+      padding: 8px 10px;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+
+    .mv-textarea:focus {
+      border-color: #5ac800;
+    }
+
+    .canvas-box {
+      display: none;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    #mv-sketchpad {
+      background-color: #ffffff;
+      border: 2px solid #999999;
+      border-radius: 4px;
+      cursor: crosshair;
+      touch-action: none;
+      max-width: 100%;
+    }
+
+    /* Individual Post Card */
+    .post-card {
+      padding: 15px;
+      border-bottom: 1px solid #e6e6e6;
+      background-color: #ffffff;
+    }
+
+    .post-card:last-child {
+      border-bottom: none;
+    }
+
+    .post-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .mii-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      border: 1px solid #cccccc;
+      background-color: #eef7ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+      color: #4d922f;
+      flex-shrink: 0;
+    }
+
+    .mii-box.mojii {
+      border: 2px solid #5ac800;
+      background-color: #f2ffe6;
+    }
+
+    .post-author {
+      font-weight: bold;
+      font-size: 14px;
+      color: #4d922f;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .official-tag {
+      background-color: #5ac800;
+      color: #ffffff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .post-sub {
+      font-size: 11px;
+      color: #888888;
+    }
+
+    .feeling-pill {
+      margin-left: auto;
+      background-color: #f2f2f2;
+      color: #555555;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .post-body {
+      font-size: 14px;
+      color: #323232;
+      margin: 10px 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .post-doodle-img {
+      max-width: 100%;
+      border: 1px solid #dddddd;
+      border-radius: 4px;
+      margin: 8px 0;
+      display: block;
+    }
+
+    .yeah-button {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f3f3 100%);
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #4e9630;
+    }
+
+    .yeah-button:hover {
+      border-color: #5ac800;
+      background: #f3ffe8;
+    }
+
+    .miiverse-footer {
+      max-width: 960px;
+      margin: 20px auto;
+      padding: 15px;
+      text-align: center;
+      font-size: 11px;
+      color: #888888;
+      border-top: 1px solid #dcdcdc;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="mv-topbar">
+    <div class="mv-topbar-inner">
+      <div class="mv-brand">Riftverse <small>explore the community.</small></div>
+      <div class="mv-nav-tabs">
+        <div class="mv-nav-tab" onclick="document.getElementById('nameInput').focus()">👤 <span id="navUser">Guest</span></div>
+        <div class="mv-nav-tab active">🌐 Communities</div>
+        <div class="mv-nav-tab" onclick="loadPosts()">🔄 Refresh</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="mv-wrapper">
+    <aside>
+      <!-- Community Banner & Search Card -->
+      <div class="mv-card">
+        <div class="comm-banner" id="bannerTitle">
+          General Community
+          <span class="comm-platform"> The Rift / The Vortex /The Portals</span>
+        </div>
+        <div class="comm-info-body">
+          <div class="comm-icon-box" id="commEmoji">🌐</div>
+          <div class="comm-name-heading" id="sidebarCommName">General Community</div>
+
+          <input id="commSearch" class="mv-input" placeholder="🔍 Search 10 communities." oninput="filterCommunities()">
+
+          <select id="community" class="mv-select">
+            <optgroup label="The Rift Official Communities">
+              <option>General Community</option>
+              <option>Drawing</option>
+              <option>The Rift Main Plaza</option>
+              <option>Yoink's Official Fan Club</option>
+              <option>Games Community</option>
+              <option>Party Network &amp; What If</option>
+              <option>Nyssa News &amp; E News</option>
+              <option>Other Projects</option>
+              <option>Beta Testing</option>
+              <option>Bloxplay and WikiParty </option>
+            </optgroup>
+            
+          </select>
+        </div>
+      </div>
+
+      <div class="mv-card">
+        <div class="sidebar-header">👤 Rifter Profile Settings</div>
+        <div class="sidebar-pad">
+          <p style="margin-bottom:8px; font-size:12px;">
+            Posting as: <strong id="displayName" style="color:#4d922f;">Guest</strong>
+          </p>
+          <div style="display:flex; gap:6px;">
+            <input id="nameInput" maxlength="30" placeholder="Enter a nickname" class="mv-input">
+            <button id="setName" class="mv-green-btn">Set</button>
+          </div>
+          <p id="status" role="status" style="font-size:11px; color:#5ac800; font-weight:bold; margin-top:8px; min-height:16px;"></p>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <div class="mv-card">
+        <div class="feed-filter-bar">
+          <div class="filter-tab active" id="tab-recent" onclick="setSort('recent')">Recent Posts</div>
+          <div class="filter-tab" id="tab-popular" onclick="setSort('popular')">Popular Posts (Most Yeahs)</div>
+        </div>
+
+        <div class="composer">
+          <div class="feeling-row">
+            <span style="font-size:11px; font-weight:bold; color:#777;">Mii Expression:</span>
+            <button type="button" class="feeling-btn active" onclick="pickFeeling('🙂', this)">🙂</button>
+            <button type="button" class="feeling-btn" onclick="pickFeeling('😄', this)">😄</button>
+            <button type="button" class="feeling-btn" onclick="pickFeeling('😭', this)">😭</button>
+            <button type="button" class="feeling-btn" onclick="pickFeeling('😲', this)">😲</button>
+            <button type="button" class="feeling-btn" onclick="pickFeeling('😣', this)">😣</button>
+            <button type="button" class="feeling-btn" onclick="pickFeeling('😕', this)">😕</button>
+          </div>
+
+          <div class="mode-row">
+            <button type="button" class="mode-toggle active" id="modeTextBtn" onclick="switchComposer('text')">⌨️ Text</button>
+            <button type="button" class="mode-toggle" id="modeDrawBtn" onclick="switchComposer('draw')">✏️ Draw</button>
+          </div>
+
+          <textarea id="postInput" maxlength="1000" class="mv-textarea" placeholder="Share your thoughts about this community..."></textarea>
+
+          <div class="canvas-box" id="canvasBox">
+            <canvas id="mv-sketchpad" width="320" height="120"></canvas>
+            <div style="margin-top:4px;">
+              <button type="button" class="mode-toggle" onclick="clearPad()">🗑️ Clear Drawing</button>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="postCountBadge" style="font-size:11px; color:#777; font-weight:bold;">0 posts</span>
+            <button id="postButton" class="mv-green-btn">Post</button>
+          </div>
+        </div>
+
+        <section id="posts" aria-live="polite"></section>
+      </div>
+    </main>
+  </div>
+
+  <footer class="miiverse-footer">
+    Riftverse · explore the community. · Part of <strong>the rift.</strong>
+  </footer>
+
+  <script>
+    let user = "Guest";
+    let currentPosts = [];
+    let busy = false;
+    let selectedFeeling = "🙂";
+    let composerMode = "text";
+    let sortMode = "recent";
+
+    const community = document.getElementById("community");
+    const postsBox = document.getElementById("posts");
+    const statusBox = document.getElementById("status");
+    const postInput = document.getElementById("postInput");
+    const postButton = document.getElementById("postButton");
+
+    function setStatus(message) { statusBox.textContent = message; }
+
+    function setBusy(value) {
+      busy = value;
+      postButton.disabled = value;
+      document.getElementById("setName").disabled = value;
+    }
+
+    function pickFeeling(face, btn) {
+      selectedFeeling = face;
+      document.querySelectorAll(".feeling-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function switchComposer(mode) {
+      composerMode = mode;
+      document.getElementById("modeTextBtn").classList.toggle("active", mode === "text");
+      document.getElementById("modeDrawBtn").classList.toggle("active", mode === "draw");
+      postInput.style.display = mode === "text" ? "block" : "none";
+      document.getElementById("canvasBox").style.display = mode === "draw" ? "block" : "none";
+    }
+
+    function setSort(mode) {
+      sortMode = mode;
+      document.getElementById("tab-recent").classList.toggle("active", mode === "recent");
+      document.getElementById("tab-popular").classList.toggle("active", mode === "popular");
+      render();
+    }
+
+    function filterCommunities() {
+      const q = document.getElementById("commSearch").value.toLowerCase();
+      Array.from(community.options).forEach(opt => {
+        opt.hidden = q && !opt.textContent.toLowerCase().includes(q);
+      });
+    }
+
+    function updateCommunityHeader() {
+      const name = community.value;
+      document.getElementById("bannerTitle").childNodes.nodeValue = name + " ";
+      document.getElementById("sidebarCommName").textContent = name;
+      const emojiMap = {
+        "Yoink's Official Fan Club": "🦈",
+        "Games Community": "🎮",
+        "Party Network & WiiSpace": "🎉",
+        "Nyssa News & E News": "📰",
+        "The Rift Main Plaza": "✨"
+        "Other Projects": "💥",
+        "Drawing": "🎨",
+        "Beta Testing": "💬",
+        "Bloxplay and WikiParty": "🔧",
+        "General Community": "✔"
+      };
+      document.getElementById("commEmoji").textContent = emojiMap[name] || "⁉";
+    }
+
+    function setName() {
+      const input = document.getElementById("nameInput");
+      const name = input.value.trim();
+      if (!name) { setStatus("Please enter a nickname."); return; }
+      user = name.slice(0, 30);
+      document.getElementById("displayName").textContent = user;
+      document.getElementById("navUser").textContent = user;
+      input.value = "";
+      setStatus("Nickname updated!");
+    }
+
+    const pad = document.getElementById("mv-sketchpad");
+    const ctx = pad.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, pad.width, pad.height);
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#111111";
+    let isDrawing = false;
+
+    function getCoords(e) {
+      const rect = pad.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (pad.width / rect.width),
+        y: (clientY - rect.top) * (pad.height / rect.height)
+      };
+    }
+
+    pad.addEventListener("mousedown", e => { isDrawing = true; const p = getCoords(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    pad.addEventListener("mousemove", e => { if (!isDrawing) return; const p = getCoords(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    window.addEventListener("mouseup", () => { isDrawing = false; });
+
+    pad.addEventListener("touchstart", e => { e.preventDefault(); isDrawing = true; const p = getCoords(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    pad.addEventListener("touchmove", e => { e.preventDefault(); if (!isDrawing) return; const p = getCoords(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    pad.addEventListener("touchend", () => { isDrawing = false; });
+
+    function clearPad() {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, pad.width, pad.height);
+    }
+    function loadPosts() {
+      updateCommunityHeader();
+      const selected = community.value;
+      postsBox.replaceChildren();
+
+      const loading = document.createElement("div");
+      loading.style.padding = "30px";
+      loading.style.textAlign = "center";
+      loading.style.color = "#888";
+      loading.textContent = "Loading Miiverse posts...";
+      postsBox.appendChild(loading);
+
+      google.script.run
+        .withSuccessHandler(posts => {
+          if (community.value !== selected) return;
+          currentPosts = posts || [];
+          render();
+        })
+        .withFailureHandler(error => {
+          postsBox.replaceChildren();
+          setStatus(error.message || "Could not load posts.");
+        })
+        .getPosts(selected);
+    }
+
+    function addPost() {
+      if (busy) return;
+
+      let payload = "";
+      if (composerMode === "text") {
+        const text = postInput.value.trim();
+        if (!text) { setStatus("Write something before posting."); return; }
+        payload = "[" + selectedFeeling + "] " + text;
+      } else {
+        const dataUrl = pad.toDataURL("image/png");
+        payload = "[" + selectedFeeling + "] [DOODLE]" + dataUrl;
+      }
+
+      const selected = community.value;
+      setBusy(true);
+      setStatus("Publishing to Miiverse...");
+
+      google.script.run
+        .withSuccessHandler(() => {
+          postInput.value = "";
+          clearPad();
+          setBusy(false);
+          setStatus("Post published!");
+          loadPosts();
+        })
+        .withFailureHandler(error => {
+          setBusy(false);
+          setStatus(error.message || "Could not publish post.");
+        })
+        .addPost(selected, user, payload);
+    }
+
+    function likePost(id, button) {
+      if (button.disabled) return;
+      button.disabled = true;
+
+      google.script.run
+        .withSuccessHandler(likes => {
+          const post = currentPosts.find(p => p.id === id);
+          if (post) {
+            post.likes = likes;
+            render();
+          }
+        })
+        .withFailureHandler(error => {
+          button.disabled = false;
+          setStatus(error.message || "Could not give a Yeah!");
+        })
+        .likePost(id);
+    }
+
+    function render() {
+      postsBox.replaceChildren();
+      document.getElementById("postCountBadge").textContent = currentPosts.length + " posts";
+
+      if (!currentPosts.length) {
+        const empty = document.createElement("div");
+        empty.style.padding = "36px";
+        empty.style.textAlign = "center";
+        empty.style.color = "#888";
+        empty.textContent = "No posts in this community yet. Be the first to post!";
+        postsBox.appendChild(empty);
+        return;
+      }
+
+      const displayList = [...currentPosts];
+      if (sortMode === "popular") {
+        displayList.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+      }
+
+      displayList.forEach(post => {
+        const card = document.createElement("article");
+        card.className = "post-card";
+
+        let rawText = String(post.text || "");
+        let feelingBadge = "🙂";
+        const feelMatch = rawText.match(/^\[(.*?)\]\s*/);
+        if (feelMatch) {
+          feelingBadge = feelMatch[1];
+          rawText = rawText.slice(feelMatch[0].length);
+        }
+
+        const isMojii = String(post.user || "").includes("Mojii");
+
+        const top = document.createElement("div");
+        top.className = "post-top";
+
+        const avatar = document.createElement("div");
+        avatar.className = "mii-box" + (isMojii ? " mojii" : "");
+        avatar.textContent = isMojii ? "🔺" : (String(post.user || "G").trim().charAt(0) || "G").toUpperCase();
+
+        const meta = document.createElement("div");
+        const nameEl = document.createElement("div");
+        nameEl.className = "post-author";
+        nameEl.textContent = post.user || "Guest";
+
+        if (isMojii) {
+          const badge = document.createElement("span");
+          badge.className = "official-tag";
+          badge.textContent = "Δ Riftverse Mascot";
+          nameEl.appendChild(badge);
+        }
+
+        const subEl = document.createElement("div");
+        subEl.className = "post-sub";
+        subEl.textContent = "posted in " + community.value;
+
+        meta.append(nameEl, subEl);
+
+        const feelPill = document.createElement("span");
+        feelPill.className = "feeling-pill";
+        feelPill.textContent = feelingBadge;
+
+        top.append(avatar, meta, feelPill);
+        card.appendChild(top);
+
+        if (rawText.startsWith("[DOODLE]data:image/")) {
+          const img = document.createElement("img");
+          img.className = "post-doodle-img";
+          img.src = rawText.replace("[DOODLE]", "");
+          img.alt = "Riftverse Handwritten Post";
+          card.appendChild(img);
+        } else {
+          const body = document.createElement("p");
+          body.className = "post-body";
+          body.textContent = rawText;
+          card.appendChild(body);
+        }
+
+        const btn = document.createElement("button");
+        btn.className = "yeah-button";
+        btn.textContent = "♥ Yeah! (" + (post.likes || 0) + ")";
+        btn.addEventListener("click", () => likePost(post.id, btn));
+
+        card.appendChild(btn);
+        postsBox.appendChild(card);
+      });
+    }
+
+    document.getElementById("setName").addEventListener("click", setName);
+    postButton.addEventListener("click", addPost);
+
+    postInput.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        addPost();
+      }
+    });
+
+    community.addEventListener("change", loadPosts);
+
+    loadPosts();
+
+    setInterval(() => {
+      if (!busy) loadPosts();
+    }, 480000);
+  </script>
+</body>
+</html>

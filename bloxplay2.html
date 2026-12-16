@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BloxPlay Search</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Trebuchet MS", sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e") no-repeat center/cover;
+  overflow: hidden;
+}
+
+/* CENTER */
+.container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  text-align: center;
+}
+
+/* TITLE */
+.title-wrap {
+  background: rgba(255,255,255,0.35);
+  padding: 18px 40px;
+  border-radius: 40px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+.title {
+  font-size: 64px;
+  font-weight: 900;
+  color: #1d4ed8;
+}
+
+/* SEARCH */
+.search-box {
+  margin-top: 25px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.search-box input {
+  width: 500px;
+  padding: 16px;
+  border-radius: 40px;
+  border: none;
+  background: rgba(255,105,135,0.8);
+  color: white;
+  font-size: 18px;
+}
+
+.search-box button {
+  padding: 14px 24px;
+  border-radius: 25px;
+  border: none;
+  cursor: pointer;
+}
+
+/* FLOATING NAV (FIXED) */
+.nav-item {
+  position: absolute;
+  padding: 10px 18px;
+  border-radius: 25px;
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(10px);
+  font-weight: 800;
+  color: #1d4ed8;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+/* Proper positions (THIS fixes your bug) */
+.secret { top: 35%; left: 10%; }
+.arts   { top: 25%; left: 30%; }
+.ads    { top: 25%; right: 25%; }
+.forum  { top: 35%; right: 10%; }
+
+.nav-item:hover {
+  transform: scale(1.15) rotate(3deg);
+}
+
+/* FLOAT ANIMATION */
+.nav-item {
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
+}
+
+/* FISH */
+.fish {
+  position:absolute;
+  font-size: 40px;
+  pointer-events: none;
+}
+
+/* BUBBLES */
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  animation: float 10s infinite ease-in-out;
+}
+
+.b1 { width: 80px; height: 80px; left: 10%; top: 70%; }
+.b2 { width: 50px; height: 50px; left: 80%; top: 20%; }
+
+</style>
+</head>
+
+<body>
+
+<!-- FISH -->
+<div class="fish" id="fish">🐟</div>
+
+<!-- NAV (SCATTERED, FIXED) -->
+<div class="nav-item secret" onclick="goTo('https://www.youtube.com/watch?v=dQw4w9WgXcQ')">Secret!</div>
+<div class="nav-item arts" onclick="goTo('https://images.google.ca/')">Arts!</div>
+<div class="nav-item ads" onclick="goTo('https://www.google.com/aclk?sa=L&pf=1&ai=DChsSEwiv7KnRksSTAxXRz8IEHTVzBc8YACICCAEQABoCcHY&co=1&ase=2&gclid=EAIaIQobChMIr-yp0ZLEkwMV0c_CBB01cwXPEAAYASAAEgL9FfD_BwE&ei=oJnIab-jHfT10PEPlvac6AY&cid=CAAS0wHkaHcqpOojiOTYPqy0CjAfUhmElSPhhb_cn-_1FgudV3QdVWPhwKeAqx-3t51JOWFRpXfPDD2jT_AYGOb17VyWpdsPVcdbn3rzQIxKseZAZ9QRZCHUE5WMTEIQ_yjoeSEmiI9YzKnfROYRHpqZLveUvWDjdF9Rqk0Uo7i6eJgiIBKaxW5q_yzGKvznkHDPrghRSwCt71ecwlqfKNFmPE4_u7UoJ8YYAnWgBlOTrD7_AutuKQZ1PsIYcgEymjAYkrjwSlcF0rIvtQ4vBMZa7FQzyHy2&cce=2&category=acrcp_v1_32&sig=AOD64_0-UCQPuycyt8RIx_nXDLDwqa0OjQ&q&sqi=2&nis=4&adurl=https://realize.com/performance/?device%3Dc%26matchtype%3De%26utm_source%3Dgoogle%26utm_medium%3Dcpc%26utm_campaign%3DUS%2520%257C%2520en%2520%257C%2520Search%2520%257C%2520Generics%2520%257C%2520Lead%2520%257C%2520Desktop%2520%257C%2520ALL_A%2520%257C%2520Advertising%26utm_content%3D763078253186%26utm_term%3Dadvertisement%26hsa_acc%3D4785517018%26hsa_cam%3D695547838%26hsa_grp%3D179906758486%26hsa_ad%3D763078253186%26hsa_src%3Dg%26hsa_tgt%3Dkwd-18295011%26hsa_kw%3Dadvertisement%26hsa_mt%3De%26hsa_net%3Dadwords%26hsa_ver%3D3%26gad_source%3D1%26gad_campaignid%3D695547838%26gbraid%3D0AAAAADi_BzWp9YYucCIeuRlKUCzmyJCC8%26gclid%3DEAIaIQobChMIr-yp0ZLEkwMV0c_CBB01cwXPEAAYASAAEgL9FfD_BwE&ved=2ahUKEwi_86PRksSTAxX0OjQIHRY7B20Q0Qx6BAgbEAE')">Ads!</div>
+<div class="nav-item forum" onclick="goTo('https://reddit.com')">Forum!</div>
+
+<!-- MAIN -->
+<div class="container">
+  <div class="title-wrap">
+    <div class="title">BloxPlay Search!</div>
+  </div>
+
+  <div class="search-box">
+    <input id="searchInput" placeholder="Type urls or search...">
+    <button onclick="search()">Go</button>
+  </div>
+</div>
+
+<!-- BUBBLES -->
+<div class="bubble b1"></div>
+<div class="bubble b2"></div>
+
+<script>
+/* FISH FOLLOW */
+const fish = document.getElementById("fish");
+document.addEventListener("mousemove", e => {
+  fish.style.left = e.clientX + "px";
+  fish.style.top = e.clientY + "px";
+});
+
+/* NAV */
+function goTo(url) {
+  window.location.href = url;
+}
+
+/* SEARCH */
+function search() {
+  let input = document.getElementById("searchInput").value.trim();
+
+  if (!input) return;
+
+  if (input.startsWith("http")) {
+    window.location.href = input;
+  } else if (input.includes(".")) {
+    window.location.href = "https://" + input;
+  } else {
+    window.location.href =
+      "https://www.google.com/search?q=" + encodeURIComponent(input);
+  }
+}
+
+/* ENTER KEY */
+document.getElementById("searchInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") search();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Yoink the Shark Mega Scroll + Button-Spawning</title>
+<!-- Favicon -->
+<link rel="icon" type="yoink/ico" href="shark.ico">
+<style>
+body {
+    margin: 0;
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    background: linear-gradient(to bottom, #6ec6ff, #01579b);
+    color: white;
+    text-align: center;
+    position: relative;
+    overflow-x: hidden;
+}
+
+header, section { padding: 30px 20px; }
+h1 { font-size: 3em; margin: 0; }
+h2 { margin-top: 0; }
+
+.shark { font-size: 100px; margin: 20px; }
+.legs { font-size: 40px; margin-top: -20px; }
+
+.card {
+    background: rgba(255,255,255,0.15);
+    margin: 10px auto;
+    padding: 15px;
+    border-radius: 15px;
+    width: 250px;
+}
+
+button {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 10px;
+    background: #ffca28;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 20px;
+    font-size: 1.2em;
+}
+button:hover { background: #ffd54f; }
+
+#health { font-size: 1.5em; margin-top: 10px; font-weight: bold; }
+
+.invader, .projectile {
+    position: absolute;
+    font-size: 40px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.projectile { font-size: 25px; color: yellow; }
+
+footer { margin-top: 50px; padding: 30px; background: rgba(0,0,0,0.3); }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Yoink the Shark</h1>
+    <p>The only shark with 3 legs! 🦈🦵🦵🦵</p>
+    <div class="shark">🦈</div>
+    <div class="legs">🦵 🦵 🦵</div>
+</header>
+
+<section>
+    <h2>About Yoink</h2>
+    <p>Yoink isn’t your average shark. Somehow, he grew THREE legs and now walks around causing chaos and fun wherever he goes!</p>
+</section>
+
+<section>
+    <h2>Yoink’s Skills</h2>
+    <div class="card">🏃 Runs faster than boats</div>
+    <div class="card">🍕 Loves pizza underwater</div>
+    <div class="card">😂 Professional goofball</div>
+</section>
+
+<section>
+    <h2>Buttons</h2>
+    <button onclick="yoinkClick()">Click Me</button>
+</section>
+
+<section style="height:2000px;">
+    <h2>Scroll down... keep going...</h2>
+    <p>The adventure gets stranger the farther you go...</p>
+</section>
+
+<section>
+    <h2>Defend Yoink!</h2>
+    <p>Click the Italian Brainrot invaders or shoot them with SPACEBAR 🍝🧠</p>
+    <div id="health">Yoink Health: 50 ❤️</div>
+    <button onclick="spawnInvaders()">Spawn Invaders</button>
+</section>
+
+<section style="height:1500px;">
+    <h2>Almost there...</h2>
+    <p>Brace yourself for THE FORBIDDEN BUTTON!</p>
+</section>
+
+<section>
+    <h2>⚠️ THE FORBIDDEN BUTTON ⚠️</h2>
+    <button onclick="forbidden()">Press at your own risk!</button>
+</section>
+
+<footer>
+    <p>© 2026 Yoink the Shark</p>
+</footer>
+
+<script>
+let yoinkHealth = 50;
+let canShoot = true;
+let shootCooldown = 500;
+
+// Click Me button
+function yoinkClick() {
+    alert("YOINK!!! 🦈🦵🦵🦵");
+}
+
+// Spawn multiple invaders
+function spawnInvaders(count=5) {
+    for (let i=0; i<count; i++) spawnInvader();
+}
+
+// Spawn a single invader
+function spawnInvader() {
+    const invader = document.createElement('div');
+    invader.classList.add('invader');
+    invader.textContent = "🍝🧠";
+    invader.style.left = Math.random() * (window.innerWidth - 50) + 'px';
+    invader.style.top = '-50px';
+    document.body.appendChild(invader);
+
+    const speed = 2 + Math.random() * 2;
+
+    const interval = setInterval(() => {
+        const top = parseFloat(invader.style.top);
+        invader.style.top = (top + speed) + 'px';
+
+        if (top > window.innerHeight - 50) {
+            clearInterval(interval);
+            invader.remove();
+            yoinkHealth--;
+            updateHealth();
+            if (yoinkHealth <= 0) alert("Yoink has been overwhelmed! Game over 😢");
+        }
+    }, 20);
+
+    invader.addEventListener('click', () => {
+        clearInterval(interval);
+        invader.remove();
+    });
+}
+
+// Forbidden button
+function forbidden() {
+    alert("I.O.F. ACTIVATED! CHAOS EVERYWHERE! 🌀🦈🍝💥");
+    spawnInvaders(50);
+}
+
+// Shoot projectiles
+function shootProjectile() {
+    if (!canShoot) return;
+    canShoot = false;
+
+    const projectile = document.createElement('div');
+    projectile.classList.add('projectile');
+    projectile.textContent = "💥";
+    projectile.style.left = (window.innerWidth/2 - 12) + 'px';
+    projectile.style.top = (window.innerHeight - 150) + 'px';
+    document.body.appendChild(projectile);
+
+    const interval = setInterval(() => {
+        const top = parseFloat(projectile.style.top);
+        projectile.style.top = (top - 10) + 'px';
+
+        document.querySelectorAll('.invader').forEach(inv => {
+            const invRect = inv.getBoundingClientRect();
+            const projRect = projectile.getBoundingClientRect();
+            if (!(projRect.right < invRect.left ||
+                projRect.left > invRect.right ||
+                projRect.bottom < invRect.top ||
+                projRect.top > invRect.bottom)) {
+                inv.remove();
+                projectile.remove();
+            }
+        });
+
+        if (top < -50) {
+            clearInterval(interval);
+            projectile.remove();
+        }
+    }, 20);
+
+    setTimeout(() => canShoot = true, shootCooldown);
+}
+
+// Update health display
+function updateHealth() {
+    document.getElementById('health').textContent = `Yoink Health: ${yoinkHealth} ❤️`;
+}
+
+// Spacebar to shoot
+document.addEventListener('keydown', e => {
+    if (e.code === "Space") shootProjectile();
+});
+</script>
+</body>
+</html>

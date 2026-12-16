@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Yoink the Shark: The Ultimate Fusion</title>
+<link rel="icon" type="yoink/ico" href="shark.ico">
+<style>
+    :root {
+        --sky: #87ceeb;
+        --deep: #01579b;
+        --gold: #ffca28;
+    }
+
+    body {
+        margin: 0;
+        font-family: "Comic Sans MS", Arial, sans-serif;
+        background: linear-gradient(to bottom, var(--sky), var(--deep));
+        color: #222;
+        text-align: center;
+        overflow-x: hidden;
+        transition: background 1s, color 1s;
+    }
+
+    header, section { padding: 50px 20px; }
+
+    h1 { font-size: 3.5em; margin: 0; }
+    
+    .shark-box { font-size: 80px; margin: 20px; transition: transform 0.3s; }
+    .legs { font-size: 40px; margin-top: -25px; animation: wiggle 1s infinite alternate; }
+
+    @keyframes wiggle {
+        from { transform: translateX(-5px); }
+        to { transform: translateX(5px); }
+    }
+
+    .card {
+        background: rgba(255,255,255,0.8);
+        padding: 20px;
+        margin: 15px auto;
+        border-radius: 15px;
+        width: 250px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        color: #333;
+    }
+
+    button {
+        padding: 15px 30px;
+        border-radius: 50px;
+        border: none;
+        background: #2196f3;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 1.1em;
+        transition: all 0.2s;
+        box-shadow: 0 4px 0 #1565c0;
+    }
+
+    button:hover { filter: brightness(1.1); transform: translateY(-2px); }
+    button:active { transform: translateY(2px); box-shadow: none; }
+
+    .invader, .projectile {
+        position: absolute;
+        user-select: none;
+        z-index: 100;
+    }
+
+    .projectile { font-size: 30px; z-index: 99; }
+
+    #stats-bar {
+        position: fixed;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0,0,0,0.7);
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        display: flex;
+        gap: 20px;
+        z-index: 1000;
+        font-family: monospace;
+        border: 2px solid var(--gold);
+    }
+
+    #yoinkTalk {
+        position: fixed;
+        bottom: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: black;
+        color: #00ffcc;
+        padding: 15px 25px;
+        border-radius: 10px;
+        font-family: monospace;
+        display: none;
+        z-index: 1001;
+        border: 1px solid #00ffcc;
+        box-shadow: 0 0 15px #00ffcc;
+    }
+
+    #player-visual {
+        position: fixed;
+        bottom: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 50px;
+        pointer-events: none;
+        z-index: 1000;
+        display: none;
+    }
+
+    /* Glitch Class */
+    .glitch-mode {
+        background: black !important;
+        color: #00ffcc !important;
+    }
+</style>
+</head>
+<body onmousemove="updateMouse(event)">
+
+<div id="stats-bar">
+    <div id="health">Health: 1000 ❤️</div>
+    <div id="score">Score: 0 💰</div>
+</div>
+
+<div id="player-visual">🦈<div style="font-size:20px; margin-top:-10px;">🦵🦵🦵</div></div>
+
+<header>
+    <h1>Yoink the Shark</h1>
+    <p>The only shark with 3 legs! 🦈🦵🦵🦵</p>
+    <div class="shark-box">🦈</div>
+    <div class="legs">🦵 🦵 🦵</div>
+</header>
+
+<section>
+    <h2>About Yoink</h2>
+    <p>Yoink isn’t your average shark. Somehow, he grew THREE legs and now walks around causing chaos and fun wherever he goes!</p>
+</section>
+
+<section>
+    <h2>Yoink’s Skills</h2>
+    <div class="card">🏃 Runs faster than boats</div>
+    <div class="card">🍕 Loves pizza underwater</div>
+    <div class="card">😂 Professional goofball</div>
+</section>
+
+<section>
+    <h2>Buttons</h2>
+    <button onclick="yoinkClick()">Click Me</button>
+</section>
+
+<section style="height:1000px;">
+    <h2>Scroll down...</h2>
+    <p>The adventure gets stranger the farther you go...</p>
+</section>
+
+<section>
+    <h2>Defend Yoink!</h2>
+    <p>Click the 🍝🧠 invaders or shoot them with SPACEBAR</p>
+    <button onclick="spawnInvaders()" style="background:var(--gold); color:black; box-shadow:0 4px 0 #c79100;">Spawn Invaders</button>
+</section>
+
+<section style="height:800px;"></section>
+
+<section>
+    <h2>⚠️ THE FORBIDDEN BUTTON ⚠️</h2>
+    <button onclick="forbidden()" style="background:#ff5252; box-shadow:0 4px 0 #b33939;">Press at your own risk!</button>
+</section>
+
+<div id="yoinkTalk"></div>
+
+<footer>
+    <p>© 2026 Yoink the Shark</p>
+</footer>
+
+<script>
+let health = 1000, score = 0;
+let chaos = false, canShoot = true;
+let playerX = window.innerWidth / 2;
+
+const healthEl = document.getElementById("health");
+const scoreEl = document.getElementById("score");
+const talkBox = document.getElementById("yoinkTalk");
+const playerVisual = document.getElementById("player-visual");
+
+function updateUI() {
+    healthEl.textContent = "Health: " + health;
+    scoreEl.textContent = "Score: " + score;
+}
+
+function updateMouse(e) {
+    playerX = e.clientX;
+    playerVisual.style.left = playerX + "px";
+}
+
+function yoinkClick() {
+    alert("YOINK!!! 🦈🦵🦵🦵");
+}
+
+function spawnInvaders() {
+    for(let i=0; i<5; i++) setTimeout(spawnInvader, i*200);
+}
+
+function spawnInvader(isBossMinion = false) {
+    const e = document.createElement("div");
+    e.className = "invader";
+    e.textContent = chaos ? "👾" : (Math.random() > 0.5 ? "🍝" : "🧠");
+    e.style.left = Math.random() * (window.innerWidth - 50) + "px";
+    e.style.top = (window.scrollY - 50) + "px";
+    document.body.appendChild(e);
+
+    let speed = chaos ? 6 : (isBossMinion ? 7 : 3);
+
+    const move = setInterval(() => {
+        let y = parseFloat(e.style.top);
+        e.style.top = (y + speed) + "px";
+
+        if(y > window.scrollY + window.innerHeight) {
+            e.remove(); 
+            clearInterval(move);
+            health -= chaos ? 20 : 1;
+            updateUI();
+            if(health <= 0) alert("GAME OVER. Yoink has fallen.");
+        }
+    }, 20);
+
+    e.onclick = () => {
+        e.remove(); 
+        clearInterval(move);
+        score += 10; 
+        updateUI();
+    };
+}
+
+document.addEventListener("keydown", e => {
+    if(e.code === "Space") {
+        e.preventDefault();
+        shootProjectile();
+    }
+});
+
+function shootProjectile() {
+    if(!canShoot) return;
+    canShoot = false;
+
+    const p = document.createElement("div");
+    p.className = "projectile";
+    p.textContent = "💥";
+    p.style.left = playerX + "px";
+    p.style.top = (window.scrollY + window.innerHeight - 100) + "px";
+    document.body.appendChild(p);
+
+    const move = setInterval(() => {
+        let y = parseFloat(p.style.top);
+        p.style.top = (y - 12) + "px";
+
+        document.querySelectorAll(".invader, .boss").forEach(inv => {
+            if(hit(p, inv)){
+                if(inv.classList.contains('boss')) {
+                    inv.dataset.hp--;
+                    p.remove();
+                    clearInterval(move);
+                    if(inv.dataset.hp <= 0) {
+                        inv.remove();
+                        score += 500;
+                        talkBox.textContent = "you actually did it...";
+                    }
+                } else {
+                    inv.remove(); 
+                    p.remove();
+                    clearInterval(move);
+                    score += 10;
+                }
+                updateUI();
+            }
+        });
+
+        if(y < window.scrollY - 50) { 
+            p.remove(); 
+            clearInterval(move); 
+        }
+    }, 20);
+
+    setTimeout(() => canShoot = true, chaos ? 150 : 400);
+}
+
+function hit(a, b) {
+    const r1 = a.getBoundingClientRect();
+    const r2 = b.getBoundingClientRect();
+    return !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
+}
+
+function forbidden() {
+    if(chaos) return;
+    chaos = true;
+    
+    document.body.classList.add('glitch-mode');
+    playerVisual.style.display = "block";
+    talkBox.style.display = "block";
+    talkBox.textContent = "…you pressed it.";
+
+    setTimeout(() => talkBox.textContent = "I can see you.", 2500);
+
+    for(let i=0; i<20; i++) setTimeout(spawnInvader, i*100);
+
+    startBoss();
+    startGlitch();
+}
+
+function startBoss() {
+    const b = document.createElement("div");
+    b.className = "invader boss";
+    b.textContent = "💀";
+    b.dataset.hp = 30;
+    b.style.left = "40%";
+    b.style.top = (window.scrollY - 150) + "px";
+    b.style.fontSize = "120px";
+    document.body.appendChild(b);
+
+    const move = setInterval(() => {
+        let y = parseFloat(b.style.top);
+        b.style.top = (y + 1.5) + "px";
+
+        if(b.dataset.hp < 15 && Math.random() > 0.95) spawnInvader(true);
+
+        if(y > window.scrollY + window.innerHeight) {
+            b.remove(); 
+            clearInterval(move);
+        }
+    }, 30);
+}
+
+function startGlitch() {
+    setInterval(() => {
+        if(!chaos) return;
+        document.body.style.transform = `translate(${Math.random()*4-2}px,${Math.random()*4-2}px)`;
+        setTimeout(() => document.body.style.transform = "", 50);
+    }, 200);
+}
+
+updateUI();
+</script>
+
+</body>
+</html>

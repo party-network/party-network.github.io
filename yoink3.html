@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Yoink the Shark</title>
+<link rel="icon" type="yoink/ico" href="shark.ico">
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #87ceeb;
+    color: #222;
+    text-align: center;
+}
+
+header, section { padding: 40px; }
+
+.card {
+    background: #fff;
+    padding: 15px;
+    margin: 10px auto;
+    border-radius: 10px;
+    width: 250px;
+}
+
+button {
+    padding: 12px 25px;
+    border-radius: 8px;
+    border: none;
+    background: #2196f3;
+    color: white;
+    cursor: pointer;
+}
+
+.invader, .projectile {
+    position: absolute;
+    font-size: 40px;
+}
+
+.projectile { font-size: 25px; }
+
+#health, #score {
+    font-size: 1.2em;
+}
+
+/* Yoink dialogue */
+#yoinkTalk {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: black;
+    color: #00ffcc;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-family: monospace;
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Yoink the Shark</h1>
+<p>A completely normal website.</p>
+<div style="font-size:80px;">🦈</div>
+</header>
+
+<section>
+<h2>About</h2>
+<p>Yoink is a friendly shark who enjoys swimming and pizza.</p>
+</section>
+
+<section>
+<h2>Skills</h2>
+<div class="card">Swimming</div>
+<div class="card">Running</div>
+<div class="card">Pizza</div>
+</section>
+
+<section style="height:600px;">
+<h2>Scroll down</h2>
+</section>
+
+<section>
+<h2>Mini Game</h2>
+<div id="health">Health: 50</div>
+<div id="score">Score: 0</div>
+<button onclick="spawnInvaders()">Spawn</button>
+</section>
+
+<section style="height:800px;"></section>
+
+<section>
+<h2>⚠️ Advanced Settings ⚠️</h2>
+<button onclick="forbidden()">Do Not Press</button>
+</section>
+
+<div id="yoinkTalk"></div>
+
+<script>
+let health=50, score=0;
+let chaos=false, canShoot=true;
+let playerX=window.innerWidth/2;
+
+const healthEl=document.getElementById("health");
+const scoreEl=document.getElementById("score");
+const talkBox=document.getElementById("yoinkTalk");
+
+function updateUI(){
+    healthEl.textContent="Health: "+health;
+    scoreEl.textContent="Score: "+score;
+}
+
+// INVADERS
+function spawnInvaders(){
+    for(let i=0;i<5;i++) spawnInvader();
+}
+
+function spawnInvader(){
+    const e=document.createElement("div");
+    e.className="invader";
+    e.textContent="👾";
+    e.style.left=Math.random()*window.innerWidth+"px";
+    e.style.top="-50px";
+    document.body.appendChild(e);
+
+    let speed = chaos ? 6 : 3;
+
+    const move=setInterval(()=>{
+        let y=parseFloat(e.style.top);
+        e.style.top=(y+speed)+"px";
+
+        if(y>window.innerHeight){
+            e.remove(); clearInterval(move);
+            health--; updateUI();
+        }
+    },20);
+
+    e.onclick=()=>{
+        e.remove(); clearInterval(move);
+        score+=10; updateUI();
+    };
+}
+
+// SHOOT + PLAYER INPUT TRACKING
+document.addEventListener("keydown",e=>{
+    if(chaos) reactToInput(e.code);
+
+    if(e.code==="Space" && canShoot){
+        canShoot=false;
+
+        const p=document.createElement("div");
+        p.className="projectile";
+        p.textContent="💥";
+        p.style.left=(chaos?playerX:window.innerWidth/2)+"px";
+        p.style.top=window.innerHeight-100+"px";
+        document.body.appendChild(p);
+
+        const move=setInterval(()=>{
+            let y=parseFloat(p.style.top);
+            p.style.top=(y-10)+"px";
+
+            document.querySelectorAll(".invader").forEach(i=>{
+                if(hit(p,i)){
+                    i.remove(); p.remove();
+                    score+=10; updateUI();
+                }
+            });
+
+            if(y<0){p.remove();clearInterval(move);}
+        },20);
+
+        setTimeout(()=>canShoot=true, chaos?150:400);
+    }
+
+    if(chaos){
+        if(e.code==="ArrowLeft") playerX-=25;
+        if(e.code==="ArrowRight") playerX+=25;
+    }
+});
+
+// REACT TO PLAYER 😈
+function reactToInput(key){
+    const reactions = {
+        "ArrowLeft": "you keep going left...",
+        "ArrowRight": "right again?",
+        "Space": "stop shooting.",
+    };
+
+    if(reactions[key]){
+        talkBox.textContent = reactions[key];
+    }
+}
+
+// collision
+function hit(a,b){
+    const r1=a.getBoundingClientRect();
+    const r2=b.getBoundingClientRect();
+    return !(r1.right<r2.left||r1.left>r2.right||r1.bottom<r2.top||r1.top>r2.bottom);
+}
+
+// FORBIDDEN
+function forbidden(){
+    if(chaos) return;
+    chaos=true;
+
+    document.body.style.background="black";
+    document.body.style.color="white";
+
+    talkBox.style.display="block";
+
+    talkBox.textContent = "…you pressed it.";
+
+    setTimeout(()=>talkBox.textContent="I can see you.",2000);
+
+    for(let i=0;i<30;i++) spawnInvader();
+
+    startBoss();
+    startGlitch();
+}
+
+// BOSS
+function startBoss(){
+    const b=document.createElement("div");
+    b.textContent="👾";
+    b.style.position="absolute";
+    b.style.left="50%";
+    b.style.top="-120px";
+    b.style.fontSize="100px";
+    document.body.appendChild(b);
+
+    let hp=30;
+
+    const move=setInterval(()=>{
+        let y=parseFloat(b.style.top);
+        b.style.top=(y+2)+"px";
+
+        if(hp===15) setInterval(spawnInvader,500);
+
+        if(y>window.innerHeight){
+            b.remove(); clearInterval(move);
+        }
+    },30);
+
+    b.onclick=()=>{
+        hp--;
+        if(hp<=0){
+            b.remove();
+            clearInterval(move);
+            score+=300;
+            updateUI();
+            talkBox.textContent="you actually did it...";
+        }
+    };
+}
+
+// GLITCH
+function startGlitch(){
+    setInterval(()=>{
+        document.body.style.transform =
+        `translate(${Math.random()*6-3}px,${Math.random()*6-3}px)`;
+
+        setTimeout(()=>{
+            document.body.style.transform="";
+        },100);
+    },400);
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
